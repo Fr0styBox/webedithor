@@ -71,7 +71,18 @@ The guide has a length cap that `tests/plan-ia.mjs` enforces.
 
 ## Tests
 
-The tests drive a real browser (mostly Firefox through Selenium), so you need Firefox installed.
+Pull requests to `main` run **Node and CLI checks** in GitHub Actions. Open the PR's **Checks** tab to see the results for page validation, AI plan import, themes, translations and the CLI. You can run the same checks locally from the repository root.
+
+```bash
+npm ci
+node tests/validar.mjs
+node tests/plan-ia.mjs
+node tests/tema.mjs
+node tests/i18n.mjs
+npm --prefix cli test
+```
+
+Once the automated checks pass, review the diff and verify the issue's reproduction before merging. Run the relevant browser checks locally for editor changes. The editor's browser tests use Firefox, mostly through Selenium.
 
 ```bash
 npm run test:cambios   # runs only the tests related to what you changed (use this while developing)

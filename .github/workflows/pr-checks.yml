@@ -1,0 +1,43 @@
+name: Pull request checks
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-checks-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  node-cli:
+    name: Node and CLI checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out the pull request
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+      - name: Install dependencies from the lockfile
+        run: npm ci
+      - name: Validate page JSON
+        run: node tests/validar.mjs
+      - name: Check AI plan import
+        run: node tests/plan-ia.mjs
+      - name: Check themes
+        run: node tests/tema.mjs
+      - name: Check translations
+        run: node tests/i18n.mjs
+      - name: Run CLI tests
+        run: npm --prefix cli test
+      - name: Summarize the result
+        run: |
+          printf '%s\n' 'All browser-free Node and CLI checks passed.' \
+            'Review the diff and resolve any outstanding feedback before merging.' >> "$GITHUB_STEP_SUMMARY"
