@@ -242,7 +242,8 @@ t('instrucción con enlace: apunta a la guía del repo en texto plano, en los do
   assert.equal(URL_GUIA.es, 'https://webedithor.m3nt41.com/guia-ia.md');
   assert.equal(URL_GUIA.en, 'https://webedithor.m3nt41.com/guia-ia.en.md');
   assert.ok(existsSync('docs/guia-ia.md') && existsSync('docs/guia-ia.en.md'));
-  const en = readFileSync('docs/guia-ia.en.md', 'utf8');
+  // Medir el texto de la guía igual con un checkout LF o CRLF.
+  const en = readFileSync('docs/guia-ia.en.md', 'utf8').replace(/\r\n/g, '\n');
   assert.ok(en.startsWith('# Guide to building') && en.length <= 17900 && en.includes('"plan": 2'));
 });
 
